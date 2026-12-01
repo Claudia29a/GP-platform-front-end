@@ -110,6 +110,12 @@ export async function mailTo(request: APIRequestContext, email: string, subject:
   throw new Error(`No email "${subject}" arrived for ${email}`);
 }
 
+/** How many emails with this subject reached this address (User story nr 12: proving that none was sent). */
+export async function mailCount(request: APIRequestContext, email: string, subject: string): Promise<number> {
+  const search = await request.get(`${MAILPIT_URL}/api/v1/search`, { params: { query: `to:"${email}" subject:"${subject}"` } });
+  return (await search.json()).messages?.length ?? 0;
+}
+
 /** Confirms the address with the emailed code, as the code screen does. */
 export async function verifyEmail(request: APIRequestContext, email: string): Promise<void> {
   const response = await request.post('/api/account/accounts/verify', { data: { email, code: await codeFor(request, email) } });
