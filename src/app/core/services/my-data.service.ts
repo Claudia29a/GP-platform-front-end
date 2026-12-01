@@ -35,6 +35,23 @@ export class MyDataService {
     await firstValueFrom(this.http.put<void>(`${environment.apiUrl}/me/data/name`, { name }));
   }
 
+  /** User story nr 11: the Account Service emails a code to the new address; nothing changes yet. */
+  requestEmailChange(email: string, password: string): Observable<void> {
+    return this.http.post<void>(`${environment.accountApiUrl}/accounts/me/email`, { email, password });
+  }
+
+  /**
+   * User story nr 11: the right code changes the address and returns a token with it. With that token the Intake
+   * Service copies the new address onto the patient's questions, so the practice's emails reach it.
+   */
+  async confirmEmailChange(code: string): Promise<void> {
+    const response = await firstValueFrom(
+      this.http.post<TokenResponse>(`${environment.accountApiUrl}/accounts/me/email/confirm`, { code }),
+    );
+    await this.auth.signIn(response.token);
+    await firstValueFrom(this.http.put<void>(`${environment.apiUrl}/me/data/email`, null));
+  }
+
   /**
    * Replies first, while the questions still say whose they are; then the questions; then the account. If a step
    * fails, the account still exists, so the user can sign in and try again.
