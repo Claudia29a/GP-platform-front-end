@@ -172,7 +172,9 @@ test.describe('[e2e] User story nr 10: book an appointment', () => {
     await expect(page.locator('.appointment')).toContainText(
       `Appointment: ${time.day} at ${time.time}`,
     );
-    await expect(page.locator('.appointment button')).toHaveCount(0);
+    // User story nr 13: staff can move or cancel it, but never with the patient's own cancel button.
+    await expect(page.locator('.appointment button.cancel')).toHaveCount(0);
+    await expect(page.locator('.appointment').getByRole('button', { name: 'Move' })).toBeVisible();
 
     await page.getByRole('link', { name: 'Appointments' }).click();
     await page.getByLabel('Day').fill(practiceDay(time.start));
