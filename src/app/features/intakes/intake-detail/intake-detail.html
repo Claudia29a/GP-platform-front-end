@@ -160,6 +160,8 @@
             @if (reply.booked; as booked) {
               @if (isStaff()) {
                 <p>Appointment: {{ booked.day }} at {{ booked.time }}</p>
+                <!-- User story nr 13: staff move or cancel it. -->
+                <app-appointment-actions [appointment]="booked" (changed)="appointmentChanged($event)" />
               } @else {
                 <p>Your appointment: {{ booked.day }} at {{ booked.time }}</p>
                 <button type="button" class="button secondary cancel" (click)="cancelAppointment(booked.id)" [disabled]="cancelling()">

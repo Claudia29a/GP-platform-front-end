@@ -13,11 +13,12 @@ import { httpErrorMessage } from '../../../core/services/http-error-message';
 import { IntakeService } from '../../../core/services/intake.service';
 import { MAX_REPLY_LENGTH, Reply } from '../../../core/models/reply.model';
 import { AppointmentService } from '../../../core/services/appointment.service';
+import { AppointmentActions } from '../../appointments/appointment-actions/appointment-actions';
 import { ReplyService } from '../../../core/services/reply.service';
 
 @Component({
   selector: 'app-intake-detail',
-  imports: [DatePipe, NgTemplateOutlet, RouterLink, ReactiveFormsModule],
+  imports: [DatePipe, NgTemplateOutlet, RouterLink, ReactiveFormsModule, AppointmentActions],
   templateUrl: './intake-detail.html',
   styleUrl: './intake-detail.scss',
 })
@@ -96,6 +97,13 @@ export class IntakeDetail implements OnInit {
         },
         error: (error) => this.appointmentFailure.set(httpErrorMessage(error)),
       });
+  }
+
+  /** User story nr 13: staff moved or cancelled the appointment. */
+  protected appointmentChanged(message: string): void {
+    this.appointmentFailure.set(null);
+    this.appointmentMessage.set(message);
+    this.loadReplies();
   }
 
   private loadReplies(): void {

@@ -280,7 +280,9 @@ describe('[component] IntakeDetail', () => {
       const page = await render2(ASSISTANT, vi.fn().mockReturnValue(of([{ ...invitation, booked }])));
 
       expect(page.querySelector('.appointment')?.textContent).toContain('Appointment: Tuesday 1 December 2026 at 10:15');
-      expect(page.querySelector('.appointment button')).toBeNull();
+      // User story nr 13: staff can move or cancel it, but never as the patient would.
+      expect(page.querySelector('.appointment app-appointment-actions')).not.toBeNull();
+      expect(page.querySelector('.appointment button.cancel')).toBeNull();
     });
 
     it('User story nr 10 AC6: staff see when the patient has not booked yet, without a booking button', async () => {
@@ -311,7 +313,6 @@ describe('[component] IntakeDetail', () => {
           { provide: IntakeService, useValue: { getById, getAccessLog } },
           { provide: ReplyService, useValue: replies },
           { provide: AppointmentService, useValue: (appointments = { cancel: vi.fn().mockReturnValue(of(undefined)) }) },
-        { provide: AppointmentService, useValue: (appointments = { cancel: vi.fn().mockReturnValue(of(undefined)) }) },
           { provide: AuthService, useValue: { user: current, isStaff: computed(() => isStaff(current())) } },
         ],
       }).compileComponents();
