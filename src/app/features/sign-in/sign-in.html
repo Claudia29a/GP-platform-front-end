@@ -53,6 +53,7 @@
         }
       </div>
       <button type="submit" class="button" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
+      <a routerLink="/forgot-password" class="forgot">Forgot your password?</a>
     </form>
   } @else {
     <form [formGroup]="createForm" (ngSubmit)="createAccount()" novalidate role="tabpanel" aria-labelledby="tab-create">

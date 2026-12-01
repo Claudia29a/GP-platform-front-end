@@ -12,6 +12,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/sign-in/sign-in').then((m) => m.SignIn),
   },
   {
+    // User story nr 12: "Forgot your password?".
+    path: 'forgot-password',
+    title: 'Forgot your password · CareBridge',
+    canActivate: [signedOutGuard],
+    loadComponent: () => import('./features/forgot-password/forgot-password').then((m) => m.ForgotPassword),
+  },
+  {
     path: 'verify-email',
     title: 'Confirm your email · CareBridge',
     canActivate: [verifyEmailGuard],
