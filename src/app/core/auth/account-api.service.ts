@@ -33,6 +33,16 @@ export class AccountApiService {
   resendCode(email: string): Observable<unknown> {
     return this.http.post(`${this.baseUrl}/accounts/verify/resend`, { email });
   }
+
+  /** User story nr 12: a code to set a new password. The answer is the same for every address. */
+  forgotPassword(email: string): Observable<unknown> {
+    return this.http.post(`${this.baseUrl}/accounts/password/forgot`, { email });
+  }
+
+  /** User story nr 12: the right code sets the new password and returns a token. */
+  resetPassword(email: string, code: string, password: string): Observable<TokenResponse> {
+    return this.http.post<TokenResponse>(`${this.baseUrl}/accounts/password/reset`, { email, code, password });
+  }
 }
 
 /** Plain-language messages for the answers of the Account Service; the same status can mean something else per request. */
