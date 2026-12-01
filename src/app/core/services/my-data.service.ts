@@ -50,6 +50,8 @@ export class MyDataService {
     );
     await this.auth.signIn(response.token);
     await firstValueFrom(this.http.put<void>(`${environment.apiUrl}/me/data/email`, null));
+    // User story nr 13: the practice's changes and reminders follow the new address too.
+    await firstValueFrom(this.http.put<void>(`${environment.messagingApiUrl}/me/appointments/email`, null));
   }
 
   /**

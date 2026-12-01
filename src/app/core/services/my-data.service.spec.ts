@@ -105,7 +105,7 @@ describe('[unit] MyDataService', () => {
     call.flush(null, { status: 202, statusText: 'Accepted' });
   });
 
-  it('User story nr 11 AC2 AC6: confirms the code, signs in with the new token, then updates the questions', async () => {
+  it('User story nr 11 AC2 AC6, nr 13 TAC2: confirms the code, signs in with the new token, then updates the questions and appointments', async () => {
     const done = service.confirmEmailChange('123456');
 
     const account = http.expectOne({ method: 'POST', url: `${environment.accountApiUrl}/accounts/me/email/confirm` });
@@ -115,6 +115,7 @@ describe('[unit] MyDataService', () => {
     const questions = http.expectOne({ method: 'PUT', url: `${environment.apiUrl}/me/data/email` });
     expect(questions.request.body).toBeNull();
     questions.flush(null, { status: 204, statusText: 'No Content' });
+    await vi.waitFor(() => http.expectOne({ method: 'PUT', url: `${environment.messagingApiUrl}/me/appointments/email` }).flush(null, { status: 204, statusText: 'No Content' }));
 
     await done;
   });
