@@ -97,6 +97,28 @@ describe('[unit] MyDataService', () => {
     await done;
   });
 
+  it('User story nr 11 AC1: asks the Account Service to send a code to the new address', () => {
+    service.requestEmailChange('anna.new@example.org', 'Secret12').subscribe();
+
+    const call = http.expectOne({ method: 'POST', url: `${environment.accountApiUrl}/accounts/me/email` });
+    expect(call.request.body).toEqual({ email: 'anna.new@example.org', password: 'Secret12' });
+    call.flush(null, { status: 202, statusText: 'Accepted' });
+  });
+
+  it('User story nr 11 AC2 AC6: confirms the code, signs in with the new token, then updates the questions', async () => {
+    const done = service.confirmEmailChange('123456');
+
+    const account = http.expectOne({ method: 'POST', url: `${environment.accountApiUrl}/accounts/me/email/confirm` });
+    expect(account.request.body).toEqual({ code: '123456' });
+    account.flush({ token: 'changed-token', tokenType: 'Bearer', expiresIn: 3600 });
+    await vi.waitFor(() => expect(signIn).toHaveBeenCalledWith('changed-token'));
+    const questions = http.expectOne({ method: 'PUT', url: `${environment.apiUrl}/me/data/email` });
+    expect(questions.request.body).toBeNull();
+    questions.flush(null, { status: 204, statusText: 'No Content' });
+
+    await done;
+  });
+
   it('keeps the questions and the account when deleting the replies failed', () => {
     let failed = false;
     service.deleteEverything().subscribe({ error: () => (failed = true) });

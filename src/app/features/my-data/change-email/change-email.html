@@ -1,0 +1,86 @@
+@if (!passwordAccount()) {
+  <p>
+    Your email address is managed by Google. To use another address, change it in your Google
+    account.
+  </p>
+} @else {
+  @switch (step()) {
+    @case ('address') {
+      <form class="change-email" (submit)="$event.preventDefault(); sendCode()" novalidate>
+        <div class="field">
+          <label for="new-email">New email address</label>
+          <input
+            id="new-email"
+            type="email"
+            autocomplete="email"
+            maxlength="254"
+            [formControl]="newEmail"
+            [attr.aria-describedby]="emailError() ? 'new-email-error' : null"
+          />
+          @if (emailError(); as message) {
+            <p id="new-email-error" class="error">{{ message }}</p>
+          }
+        </div>
+        <div class="field">
+          <label for="current-password">Your current password</label>
+          <input
+            id="current-password"
+            type="password"
+            autocomplete="current-password"
+            maxlength="64"
+            [formControl]="password"
+            [attr.aria-describedby]="passwordError() ? 'current-password-error' : null"
+          />
+          @if (passwordError(); as message) {
+            <p id="current-password-error" class="error">{{ message }}</p>
+          }
+        </div>
+        <button type="submit" class="button secondary" [disabled]="busy()">
+          {{ busy() ? 'Sending…' : 'Send code' }}
+        </button>
+      </form>
+    }
+    @case ('code') {
+      <p class="info" role="status">
+        We sent a code to {{ sentTo() }}. Type it below. It works for 15 minutes.
+      </p>
+      <form class="change-email" (submit)="$event.preventDefault(); confirm()" novalidate>
+        <div class="field">
+          <label for="email-code">Code from the email</label>
+          <input
+            id="email-code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+            [formControl]="code"
+            [attr.aria-describedby]="codeError() ? 'email-code-error' : null"
+          />
+          @if (codeError(); as message) {
+            <p id="email-code-error" class="error">{{ message }}</p>
+          }
+        </div>
+        <div class="actions">
+          <button type="submit" class="button" [disabled]="busy()">Confirm new address</button>
+          <button type="button" class="button secondary" [disabled]="busy()" (click)="sendCode()">
+            Send a new code
+          </button>
+          <button type="button" class="link" [disabled]="busy()" (click)="cancel()">Cancel</button>
+        </div>
+      </form>
+    }
+    @case ('done') {
+      <p class="info" role="status">
+        Your email address has been changed to {{ sentTo() }}. Sign in with this address from now
+        on.
+      </p>
+    }
+  }
+  @if (failure(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+  }
+  <p class="hint">
+    Until you type the code, nothing changes. Your old address gets an email that the address was
+    changed.
+  </p>
+}

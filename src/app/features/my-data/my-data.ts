@@ -8,11 +8,12 @@ import { MyData } from '../../core/models/my-data.model';
 import { ROLE_LABELS } from '../../core/models/user.model';
 import { httpErrorMessage } from '../../core/services/http-error-message';
 import { MyDataService } from '../../core/services/my-data.service';
+import { ChangeEmail } from './change-email/change-email';
 
 /** "My data": see everything CareBridge stores, take it as a file, or delete it (GDPR Art. 15, 17, 20). */
 @Component({
   selector: 'app-my-data',
-  imports: [DatePipe, ReactiveFormsModule],
+  imports: [DatePipe, ReactiveFormsModule, ChangeEmail],
   templateUrl: './my-data.html',
   styleUrl: './my-data.scss',
 })
