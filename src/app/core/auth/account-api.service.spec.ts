@@ -34,6 +34,24 @@ describe('[unit] AccountApiService', () => {
     expect(token).toBe('verified-token');
   });
 
+  it('User story nr 12: asks for a code to set a new password', () => {
+    service.forgotPassword('anna@example.com').subscribe();
+
+    const call = http.expectOne('/api/account/accounts/password/forgot');
+    expect(call.request.method).toBe('POST');
+    expect(call.request.body).toEqual({ email: 'anna@example.com' });
+  });
+
+  it('User story nr 12: sets the new password with the code and returns the token', () => {
+    let token = '';
+    service.resetPassword('anna@example.com', '123456', 'NewSecret2').subscribe((response) => (token = response.token));
+
+    const call = http.expectOne('/api/account/accounts/password/reset');
+    expect(call.request.body).toEqual({ email: 'anna@example.com', code: '123456', password: 'NewSecret2' });
+    call.flush({ token: 'reset-token', tokenType: 'Bearer', expiresIn: 3600 });
+    expect(token).toBe('reset-token');
+  });
+
   it('asks for a new code', () => {
     service.resendCode('bram@example.com').subscribe();
 

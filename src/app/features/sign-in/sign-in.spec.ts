@@ -99,6 +99,13 @@ describe('[component] SignIn', () => {
     expect(page.querySelector('.info')?.textContent).toContain('Your account and questions have been deleted.');
   });
 
+  it('User story nr 12 AC1: links to "Forgot your password?"', async () => {
+    await render();
+
+    const link = Array.from(page.querySelectorAll('a')).find((a) => a.textContent?.trim() === 'Forgot your password?');
+    expect(link?.getAttribute('href')).toBe('/forgot-password');
+  });
+
   it('links to the privacy page', async () => {
     await render();
 
