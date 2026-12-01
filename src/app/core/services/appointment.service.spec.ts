@@ -35,6 +35,14 @@ describe('[unit] AppointmentService', () => {
     expect(call.request.body).toEqual({ start: '2026-12-01T09:00:00Z' });
   });
 
+  it('User story nr 13: staff move an appointment to another time', () => {
+    service.move('appointment-1', '2026-12-02T13:00:00Z').subscribe();
+
+    const call = http.expectOne(`${environment.messagingApiUrl}/appointments/appointment-1`);
+    expect(call.request.method).toBe('PUT');
+    expect(call.request.body).toEqual({ start: '2026-12-02T13:00:00Z' });
+  });
+
   it('User story nr 10: cancels an appointment', () => {
     service.cancel('appointment-1').subscribe();
 

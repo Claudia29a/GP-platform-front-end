@@ -9,6 +9,9 @@
     (change)="show($any($event.target).value)"
   />
 
+  @if (notice(); as message) {
+    <p class="info" role="status">{{ message }}</p>
+  }
   @if (errorMessage(); as message) {
     <p class="alert" role="alert">{{ message }}</p>
   }
@@ -20,6 +23,11 @@
           <span class="time">{{ appointment.time }}</span>
           <span class="patient">{{ appointment.patientName }}</span>
           <a [routerLink]="['/questions', appointment.questionId]">Open question</a>
+          <app-appointment-actions
+            class="row-actions"
+            [appointment]="appointment"
+            (changed)="changed($event)"
+          />
         </li>
       } @empty {
         <li class="none">No appointments on this day.</li>

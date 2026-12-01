@@ -1,0 +1,39 @@
+:host {
+  display: block;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+}
+
+.panel {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 24rem;
+
+  p {
+    margin: 0;
+  }
+}
+
+label {
+  font-weight: 600;
+}
+
+select {
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.small {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.none {
+  color: var(--muted);
+}

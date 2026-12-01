@@ -1,0 +1,67 @@
+@switch (mode()) {
+  @case ('idle') {
+    <div class="actions">
+      <button type="button" class="button secondary small" (click)="startMove()">Move</button>
+      <button type="button" class="button secondary small" (click)="mode.set('cancel')">
+        Cancel appointment
+      </button>
+    </div>
+  }
+  @case ('move') {
+    <div class="panel">
+      <label [for]="'move-time-' + appointment().id">New time</label>
+      @if (free(); as free) {
+        @if (free.length === 0) {
+          <p class="none">There are no free times in the next two weeks.</p>
+        } @else {
+          <select
+            [id]="'move-time-' + appointment().id"
+            (change)="chosen.set($any($event.target).value)"
+          >
+            <option value="" [selected]="!chosen()">Choose a time</option>
+            @for (day of days(); track day.day) {
+              <optgroup [label]="day.day">
+                @for (slot of day.slots; track slot.start) {
+                  <option [value]="slot.start" [selected]="chosen() === slot.start">
+                    {{ slot.time }}
+                  </option>
+                }
+              </optgroup>
+            }
+          </select>
+        }
+      } @else {
+        <p>Loading free times…</p>
+      }
+      <div class="actions">
+        <button type="button" class="button small" [disabled]="busy()" (click)="confirmMove()">
+          Confirm move
+        </button>
+        <button type="button" class="button secondary small" [disabled]="busy()" (click)="keep()">
+          Keep it
+        </button>
+      </div>
+    </div>
+  }
+  @case ('cancel') {
+    <div class="panel">
+      <p>Cancel this appointment? The patient gets an email and can choose a new time.</p>
+      <div class="actions">
+        <button
+          type="button"
+          class="button danger small"
+          [disabled]="busy()"
+          (click)="confirmCancel()"
+        >
+          Yes, cancel it
+        </button>
+        <button type="button" class="button secondary small" [disabled]="busy()" (click)="keep()">
+          Keep it
+        </button>
+      </div>
+    </div>
+  }
+}
+@if (failure(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}

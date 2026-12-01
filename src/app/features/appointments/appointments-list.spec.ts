@@ -11,20 +11,18 @@ describe('[component] AppointmentsList', () => {
   let onDay: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
-    onDay = vi
-      .fn()
-      .mockReturnValue(
-        of([
-          {
-            id: 'a1',
-            questionId: 'question-1',
-            start: '2026-12-01T09:00:00Z',
-            day: 'Tuesday 1 December 2026',
-            time: '10:00',
-            patientName: 'Anna de Vries',
-          },
-        ]),
-      );
+    onDay = vi.fn().mockReturnValue(
+      of([
+        {
+          id: 'a1',
+          questionId: 'question-1',
+          start: '2026-12-01T09:00:00Z',
+          day: 'Tuesday 1 December 2026',
+          time: '10:00',
+          patientName: 'Anna de Vries',
+        },
+      ]),
+    );
     await TestBed.configureTestingModule({
       imports: [AppointmentsList],
       providers: [provideRouter([]), { provide: AppointmentService, useValue: { onDay } }],
@@ -40,6 +38,8 @@ describe('[component] AppointmentsList', () => {
     expect(row.textContent).toContain('10:00');
     expect(row.textContent).toContain('Anna de Vries');
     expect(row.querySelector('a')?.getAttribute('href')).toBe('/questions/question-1');
+    // User story nr 13 AC1 AC2: staff can move or cancel from the list too.
+    expect(row.querySelector('app-appointment-actions')).not.toBeNull();
   });
 
   it('User story nr 10 AC6: shows another day when the date changes', async () => {
