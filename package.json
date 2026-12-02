@@ -10,7 +10,8 @@
     "test:coverage": "ng test --watch=false --coverage",
     "test:e2e": "playwright test",
     "e2e:install": "playwright install chromium",
-    "e2e:summary": "node e2e/support/acceptance-summary.mjs"
+    "e2e:summary": "node e2e/support/acceptance-summary.mjs",
+    "test:production": "playwright test -c playwright.production.config.ts"
   },
   "private": true,
   "packageManager": "npm@12.2.0",
