@@ -6,6 +6,34 @@ server {
     gzip on;
     gzip_types text/css application/javascript application/json image/svg+xml;
 
+    # User story nr 17: the maintenance page, only during an approved maintenance release with risky database changes
+    # (MAINTENANCE_MODE=on). Every page and API call then gets the page with status 503. Normal releases never show it.
+    set $maintenance "${MAINTENANCE_MODE}";
+    if ($uri = /healthz) {
+        set $maintenance "off";
+    }
+    if ($maintenance = "on") {
+        return 503;
+    }
+    error_page 503 @maintenance;
+    location @maintenance {
+        add_header Cache-Control "no-store" always;
+        add_header Retry-After "300" always;
+        try_files /maintenance.html =503;
+    }
+
+    # For Azure's health probes: the front-end itself is up, also during maintenance.
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok";
+    }
+
+    # The list of this release's page files is only for the next release's build (user story nr 17).
+    location = /release-files.txt {
+        return 404;
+    }
+
     add_header X-Content-Type-Options "nosniff" always;
     add_header X-Frame-Options "DENY" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;

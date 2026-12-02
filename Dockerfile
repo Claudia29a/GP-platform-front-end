@@ -32,6 +32,9 @@ USER root
 RUN apk upgrade --no-cache
 USER 101
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY nginx/maintenance.html /usr/share/nginx/html/maintenance.html
+# User story nr 17: off unless an approved maintenance release switches it on.
+ENV MAINTENANCE_MODE=off
 # First the previous release's page files, then this release's files on top (index.html is always the new one).
 COPY --from=previous /carry/ /usr/share/nginx/html/
 COPY --from=build /app/dist/carebridge-front-end/browser /usr/share/nginx/html
