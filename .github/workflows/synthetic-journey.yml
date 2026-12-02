@@ -28,7 +28,7 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
           SMOKE_TEST_EMAIL: ${{ secrets.SMOKE_TEST_EMAIL }}
           SMOKE_TEST_PASSWORD: ${{ secrets.SMOKE_TEST_PASSWORD }}
-        run: npx playwright test -c playwright.production.config.ts
+        run: npm run test:production
       - name: Summary
         if: always()
         run: cat e2e-production/test-output/summary.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "No summary (the journey stopped early; see the report)." >> "$GITHUB_STEP_SUMMARY"
