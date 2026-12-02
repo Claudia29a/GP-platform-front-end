@@ -93,16 +93,24 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      # User story nr 17: the deploy script lives in the back-end repository, so both repositories deploy the same way.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Claudia29a/GP-platform-back-end
+          path: back-end
+          sparse-checkout: scripts
       - name: Deploy to Azure Container Apps
+        # User story nr 17: the new image with health probes, so traffic only moves once the new version is ready.
+        env:
+          HEALTH_URL: ${{ vars.SITE_URL }}/healthz
         run: |
           az extension add --name containerapp --upgrade --allow-preview true --only-show-errors
           if ! az containerapp show -n "$CONTAINER_APP" -g "$RESOURCE_GROUP" -o none 2>/dev/null; then
             echo "::notice::Container app $CONTAINER_APP does not exist yet; image pushed, deploy skipped."
             exit 0
           fi
-          az containerapp update -n "$CONTAINER_APP" -g "$RESOURCE_GROUP" \
-            --image "$IMAGE:${{ github.sha }}" -o none
-          echo "Deployed $IMAGE:${{ github.sha }}"
+          python3 back-end/scripts/deploy_app.py --app "$CONTAINER_APP" --kind frontend --image "$IMAGE:${{ github.sha }}" \
+            --group "$RESOURCE_GROUP" --health-url "$HEALTH_URL"
 
   # User story nr 16: read-only checks against the live site, right after the deploy (the workflow and script live in
   # the back-end repository, so both repositories run the same checks).
