@@ -9,7 +9,7 @@ RUN mkdir -p /carry && cd /usr/share/nginx/html \
     && if [ -f release-files.txt ]; then tar -cf - -T release-files.txt | tar -xf - -C /carry; fi
 
 # Stage 1: build the Angular app.
-FROM node:24-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /app
 
 # Install dependencies first, so this layer is cached until package*.json changes.
