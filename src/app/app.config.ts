@@ -11,12 +11,13 @@ import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { AuthService } from './core/auth/auth.service';
 import { RuntimeConfigService } from './core/config/runtime-config.service';
+import { retryInterceptor } from './core/services/retry.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding()),
-    provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
+    provideHttpClient(withFetch(), withInterceptors([authInterceptor, retryInterceptor])),
     // Read this environment's settings, then restore the session before the first page is chosen.
     provideAppInitializer(() => {
       const config = inject(RuntimeConfigService);
