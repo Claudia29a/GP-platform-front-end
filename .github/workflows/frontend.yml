@@ -82,6 +82,10 @@ jobs:
           cache-to: type=gha,mode=max,scope=frontend
           no-cache-filters: runtime
           pull: true
+          # User story nr 17: the live release (latest is still the previous one while this builds), whose page files
+          # stay available for tabs that are already open.
+          build-args: |
+            PREVIOUS_IMAGE=${{ env.IMAGE }}:latest
       - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         # Login works without a password via OpenID Connect. The IDs are secrets, so only this step gets them
         # and GitHub hides them in the logs.
