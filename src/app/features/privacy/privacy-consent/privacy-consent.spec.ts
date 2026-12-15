@@ -53,7 +53,7 @@ describe('[component] PrivacyConsent', () => {
     button('Allow').click();
     await fixture.whenStable();
 
-    expect(page.querySelector('[role=alert]')?.textContent).toContain('cannot be reached');
+    expect(page.querySelector('[role=alert]')?.textContent).toContain('temporarily unavailable');
     expect(auth.setPrivacyConsentNeeded).not.toHaveBeenCalled();
   });
 

@@ -185,7 +185,7 @@ describe('[component] SignIn', () => {
       expect(navigate).toHaveBeenCalledWith(['/']);
     });
 
-    it('explains when the back-end cannot be reached', async () => {
+    it('explains when CareBridge cannot be reached', async () => {
       await render();
       await chooseGoogle();
       auth.signIn.mockRejectedValue(new HttpErrorResponse({ status: 0 }));
@@ -193,7 +193,7 @@ describe('[component] SignIn', () => {
       onGoogleSignIn('the-id-token');
       await fixture.whenStable();
 
-      expect(page.querySelector('.alert')?.textContent).toContain('cannot be reached');
+      expect(page.querySelector('.alert')?.textContent).toContain('temporarily unavailable');
     });
 
     it('explains when Google sign-in cannot be loaded', async () => {

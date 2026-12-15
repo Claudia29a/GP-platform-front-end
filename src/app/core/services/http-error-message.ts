@@ -6,8 +6,13 @@ export function httpErrorMessage(error: unknown): string {
     return 'Something went wrong. Please try again.';
   }
   switch (error.status) {
+    // Extra feature nr 4: no connection, or the platform saying the app is not ready (502, 503, 504), as when the
+    // database was stopped on purpose. A patient cannot fix this, so: what is going on and what to do.
     case 0:
-      return 'The server cannot be reached. Please check that the back-end is running.';
+    case 502:
+    case 503:
+    case 504:
+      return 'CareBridge is temporarily unavailable. Please try again in a few minutes.';
     case 400:
       return 'Some answers are missing or not valid. Please check the form.';
     case 401:
