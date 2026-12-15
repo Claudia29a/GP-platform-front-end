@@ -53,6 +53,6 @@ describe('[component] IntakeList', () => {
   it('explains when the questions cannot be loaded', async () => {
     const page = await render(PATIENT, new HttpErrorResponse({ status: 0 }));
 
-    expect(page.querySelector('.alert')?.textContent).toContain('cannot be reached');
+    expect(page.querySelector('.alert')?.textContent).toContain('temporarily unavailable');
   });
 });

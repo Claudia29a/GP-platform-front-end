@@ -205,7 +205,7 @@ describe('[component] IntakeDetail', () => {
 
       await write(page, 'Use the cream.');
 
-      expect(page.querySelector('[role=alert]')?.textContent).toContain('cannot be reached');
+      expect(page.querySelector('[role=alert]')?.textContent).toContain('temporarily unavailable');
     });
 
     it('User story nr 9 AC1: the GP can invite the patient to make an appointment; it is off at first', async () => {

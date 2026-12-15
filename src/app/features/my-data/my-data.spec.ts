@@ -75,7 +75,7 @@ describe('[component] MyDataPage', () => {
   it('explains when the data cannot be loaded', async () => {
     await render(new HttpErrorResponse({ status: 0 }));
 
-    expect(page.querySelector('[role=alert]')?.textContent).toContain('cannot be reached');
+    expect(page.querySelector('[role=alert]')?.textContent).toContain('temporarily unavailable');
   });
 
   it('downloads everything as one JSON file', async () => {
@@ -167,7 +167,7 @@ describe('[component] MyDataPage', () => {
       button('Save name').click();
       await fixture.whenStable();
 
-      expect(page.querySelector('[role=alert]')?.textContent).toContain('cannot be reached');
+      expect(page.querySelector('[role=alert]')?.textContent).toContain('temporarily unavailable');
     });
 
     it('tells a Google user their name comes from Google', async () => {

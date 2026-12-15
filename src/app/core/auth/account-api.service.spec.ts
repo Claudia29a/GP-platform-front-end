@@ -100,7 +100,7 @@ describe('[unit] accountErrorMessage', () => {
   });
 
   it('falls back to the general messages', () => {
-    expect(forStatus(0)).toContain('cannot be reached');
+    expect(forStatus(0)).toContain('temporarily unavailable');
     expect(accountErrorMessage(new Error('boom'))).toBe('Something went wrong. Please try again.');
   });
 });

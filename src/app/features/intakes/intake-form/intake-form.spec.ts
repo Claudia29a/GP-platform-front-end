@@ -189,6 +189,6 @@ describe('[component] IntakeForm', () => {
     await answerRequiredQuestions();
     await submitForm();
 
-    expect(element.textContent).toContain('cannot be reached');
+    expect(element.textContent).toContain('temporarily unavailable');
   });
 });
