@@ -12,6 +12,9 @@ server {
     if ($uri = /healthz) {
         set $maintenance "off";
     }
+    if ($uri = /version.json) {
+        set $maintenance "off";
+    }
     if ($maintenance = "on") {
         return 503;
     }
@@ -27,6 +30,13 @@ server {
         access_log off;
         default_type text/plain;
         return 200 "ok";
+    }
+
+    # Extra feature nr 3: which release this is ({"version":"<commit>"}), for the smoke test after a deploy.
+    location = /version.json {
+        add_header Cache-Control "no-store";
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
     }
 
     # The list of this release's page files is only for the next release's build (user story nr 17).
