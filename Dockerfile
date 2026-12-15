@@ -24,6 +24,10 @@ RUN npm run build
 RUN cd dist/carebridge-front-end/browser \
     && find . -type f \( -name '*.js' -o -name '*.css' -o -name '*.woff2' -o -name '*.png' -o -name '*.svg' -o -name '*.ico' \) \
        | sed 's|^\./||' | sort > release-files.txt
+# Extra feature nr 3: the commit this release was built from, so the smoke test can check the live site runs it.
+# Declared after the build, so a new commit does not throw away the cached build above.
+ARG VERSION=dev
+RUN printf '{"version":"%s"}\n' "$VERSION" > dist/carebridge-front-end/browser/version.json
 
 # Stage 2: serve the built files with nginx (runs as a non-root user on port 8080).
 FROM nginxinc/nginx-unprivileged:1.31-alpine AS runtime

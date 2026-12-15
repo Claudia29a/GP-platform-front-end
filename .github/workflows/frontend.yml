@@ -89,8 +89,10 @@ jobs:
           pull: true
           # User story nr 17: the live release (latest is still the previous one while this builds), whose page files
           # stay available for tabs that are already open.
+          # Extra feature nr 3: the commit, written into /version.json so the smoke test can check it is live.
           build-args: |
             PREVIOUS_IMAGE=${{ env.IMAGE }}:latest
+            VERSION=${{ github.sha }}
       - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         # Login works without a password via OpenID Connect. The IDs are secrets, so only this step gets them
         # and GitHub hides them in the logs.
@@ -122,3 +124,6 @@ jobs:
   smoke-test:
     needs: deploy
     uses: Claudia29a/GP-platform-back-end/.github/workflows/smoke-test.yml@main
+    # Extra feature nr 3: also check the live site runs exactly this commit.
+    with:
+      expected-version: ${{ github.sha }}
