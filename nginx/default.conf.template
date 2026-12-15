@@ -99,9 +99,9 @@ server {
     # Angular routes such as /intakes/123 are handled by the app itself.
     location / {
         # add_header here replaces the server-level headers, so they are repeated.
+        # Extra feature nr 4, experiment 4, ON PURPOSE: X-Frame-Options left out, so pages can be framed by other sites.
         add_header Cache-Control "no-cache";
         add_header X-Content-Type-Options "nosniff" always;
-        add_header X-Frame-Options "DENY" always;
         add_header Referrer-Policy "strict-origin-when-cross-origin" always;
         add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
         try_files $uri $uri/ /index.html;
