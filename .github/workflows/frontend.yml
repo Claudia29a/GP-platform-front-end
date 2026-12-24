@@ -29,10 +29,13 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version: '26'
           cache: npm
       # --ignore-scripts: no install scripts of dependencies run in the pipeline (supply-chain hardening).
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      # [unit] tests of the repository's own settings, e.g. the same Node version everywhere (scripts/*.test.mjs).
+      - name: Test the settings
+        run: node --test "scripts/*.test.mjs"
       - name: Test with coverage
         run: npm run test:coverage
       # The Free plan of SonarQube Cloud analyses only main and pull requests into main,
