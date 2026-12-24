@@ -39,7 +39,7 @@ jobs:
       # so pushes to other branches run the tests but skip the analysis.
       - name: SonarQube Cloud analysis
         if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
-        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       - name: Build
