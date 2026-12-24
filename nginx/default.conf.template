@@ -1,6 +1,12 @@
 # ${API_URL} and the other ${...} values are filled in from the environment when the container starts.
 server {
     listen 8080;
+
+    # Extra feature nr 4 (chaos experiments, 24 Dec 2026): with a service stopped, a user waited 39 s for an error,
+    # because nginx waits 60 s to connect by default. Connecting must fail fast; answering may take longer, because
+    # Azure holds a request during a cold start and the Messaging Service waits up to 30 s for the Intake Service.
+    proxy_connect_timeout 5s;
+    proxy_read_timeout 60s;
     root /usr/share/nginx/html;
 
     gzip on;
