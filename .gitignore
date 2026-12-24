@@ -25,3 +25,6 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# User story nr 16: the daily synthetic journey output
+e2e-production/test-output/

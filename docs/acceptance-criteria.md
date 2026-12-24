@@ -342,3 +342,66 @@ wakes it (ADR-015).
 | TAC3 the reminder job at start-up and every hour; only appointments within a day without a reminder | `unit` AppointmentServiceTest · `integration` AppointmentRepositoryTest |
 | TAC4 a daily GitHub Actions job wakes the service | `.github/workflows/wake-for-reminders.yml`, ADR-015 |
 | TAC5 a failed email keeps the change; a failed reminder is tried again | `unit` AppointmentServiceTest |
+
+## User story nr 14: DORA metrics
+
+Risk class C (BDTM): a wrong report affects no patient and no data; damage low, chance medium. So: unit tests on the
+calculations and a manual check of one deployment against GitHub (the Messaging Service release of user story 13:
+three commits, deployed 2.8 to 2.9 hours later). How it is measured: `docs/dora-metrics.md`.
+
+| Criterion | Proof |
+| --- | --- |
+| AC1 the five DORA metrics per service, for the last 30 and 90 days | `unit` test_dora.py (DeploymentFrequencyTest, ChangeLeadTimeTest, InstabilityTest) · `manual` check against GitHub |
+| AC2 runs that stopped before production or needed a re-run are counted apart, not as failed deployments | `unit` test_dora.py (StoppedBeforeProductionTest, FromGitHubTest) |
+| AC3 a weekly report on the workflow's run page, and on request | `.github/workflows/dora-metrics.yml` · `unit` test_dora.py (ReportTest) |
+| TAC1 repairs are recognised by the `hotfix` label on the pull request | `unit` test_dora.py (InstabilityTest, FromGitHubTest) |
+
+## User story nr 15: observability (logs, metrics and traces)
+
+Risk class A (BDTM): telemetry that leaks personal data would do high damage (own rule: privacy is always A); chance
+low to medium, because the fields are listed and tested. Built into the services, all in Log Analytics (ADR-016),
+after the Application Insights agent was measured to make cold starts three times slower. How to use it:
+`docs/observability.md`.
+
+| Criterion | Proof |
+| --- | --- |
+| AC1 structured JSON logs with the trace ID of the request | `integration` ObservabilityIntegrationTest (all three services) |
+| AC2 every request is traced; a span line per step, with trace ID, parent and duration | `integration` ObservabilityIntegrationTest · `unit` LogSpanExporterTest |
+| AC3 one request can be followed from the Messaging Service into the Intake Service | `integration` ObservabilityIntegrationTest (Messaging: the `traceparent` header and the client span) |
+| AC4 request metrics every minute per route and result; CareBridge's own events from them | `unit` MetricsReporterTest · `integration` ObservabilityIntegrationTest · workbook *CareBridge events* |
+| AC5 a dashboard with the three pillars | `observability/carebridge-workbook.json`, deployed; every query checked against the workspace |
+| TAC1 only listed fields leave the service; no URLs, SQL, users or addresses | `unit` LogSpanExporterTest, MetricsReporterTest · `integration` ObservabilityIntegrationTest (Account and Messaging: the address never appears) |
+| TAC2 health checks, security steps and the metrics report are not traced | `integration` ObservabilityIntegrationTest |
+| TAC3 no start-up cost and €0: start-up measured with half a CPU, daily limit on the workspace | `manual` Intake Service 6.7–8.1 s with tracing against 7.5–8.1 s before; Log Analytics daily limit 0.15 GB |
+
+## User story nr 16: tests in production
+
+Risk class B (BDTM): a wrong or missing check means a fault is found later (damage medium); the checks are simple
+(chance medium). A test that wrote data in production would do real harm, so every check is read-only. How it works:
+`docs/tests-in-production.md`.
+
+| Criterion | Proof |
+| --- | --- |
+| AC1 after every deploy, read-only checks of the live site: front-end and security headers, health, gateway secret, sign-in required | `unit` test_smoke_test.py · `manual` run against the live site, all 10 checks passed · `.github/workflows/smoke-test.yml`, called by every deploy |
+| AC2 a failing smoke test fails the run and counts as a failed deployment in the DORA report | `unit` test_dora.py (SmokeTestTest) · `unit` test_smoke_test.py (RunTest) |
+| AC3 a daily read-only journey of a patient on the live site, with the time of the first sign-in | `e2e-production` User story nr 16 AC3 · `manual` run against the live site: passed, first sign-in 0.9 s with the apps awake |
+| AC4 when the apps are stopped by hand, the journey says so and passes | `manual` front-end stopped: the journey was skipped with that message |
+| TAC1 nothing is created, changed, booked or emailed; the checks only read | `unit` test_smoke_test.py (the checks are GET only) · review of synthetic-journey.prod.ts |
+| TAC2 the smoke-test account's address and password are GitHub secrets, never in the code | `.github/workflows/synthetic-journey.yml` |
+
+## User story nr 17: releasing without users noticing
+
+Risk class A (BDTM): a release that breaks an open session, or a database change that breaks the running version,
+hits patients and GPs directly (damage high); releases happen several times a week (chance medium). How it works:
+`docs/releases.md`, ADR-017.
+
+| Criterion | Proof |
+| --- | --- |
+| AC1 someone using CareBridge in an open tab notices nothing during a release | `e2e-production` release watch: before the fix the page never appeared after the release; after it, 43 rounds and nothing noticed (local) |
+| AC2 they get the new version when they reload or open CareBridge again | `index.html` not cached (nginx); release watch |
+| AC3 traffic moves to a new version only when it is ready | `unit` test_deploy_app.py (probes) · the deploy of this story |
+| AC4 safe database changes go out in a normal release; risky ones only as an approved maintenance release with the maintenance page | `unit` test_check_migrations.py · `migration-check.yml` · `manual` maintenance page on and off locally |
+| TAC1 the front-end image carries only the previous release's page files | Dockerfile (release-files.txt) · `manual` release B held its 24 files plus 7 of release A |
+| TAC2 only reads are retried, at most twice, and only after a connection gap | `unit` retry.interceptor.spec |
+| TAC3 an applied migration is never changed | `unit` test_check_migrations.py |
+| TAC4 the maintenance page keeps /healthz healthy and is off by default | `manual` locally: 503 with the page, /healthz 200 |
