@@ -27,7 +27,7 @@ jobs:
         with:
           # SonarQube Cloud needs the full history to tell new code from old code.
           fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           cache: npm
@@ -93,7 +93,7 @@ jobs:
           build-args: |
             PREVIOUS_IMAGE=${{ env.IMAGE }}:latest
             VERSION=${{ github.sha }}
-      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+      - uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
         # Login works without a password via OpenID Connect. The IDs are secrets, so only this step gets them
         # and GitHub hides them in the logs.
         with:
