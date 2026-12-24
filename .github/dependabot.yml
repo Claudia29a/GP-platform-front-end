@@ -1,16 +1,35 @@
 # Dependabot proposes updates as pull requests, so they go through the same tests and quality gate.
+# Extra feature nr 1, rules learnt from the updates of 24 December 2026 (the same rules as the back-end, which tests them
+# in scripts/test_dependabot_policy.py):
+# - small updates (minor, patch) come together in one pull request, so they are cheap to review;
+# - every major update comes alone, so one breaking update cannot block the others (#15: TypeScript 7 blocked 16
+#   small updates, among them the fix for a critical vulnerability in Vite);
+# - security fixes come in their own group, so they are never stuck behind a version update;
+# - the Node version is upgraded by hand, in one pull request for every place it is set: the Dockerfile and the
+#   node-version of frontend.yml, e2e.yml and synthetic-journey.yml (#14 changed only the Dockerfile).
+# Dependabot pull requests get their secrets from Settings > Secrets > Dependabot (SONAR_TOKEN), not from Actions.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
-    open-pull-requests-limit: 3
-    groups: { all: { patterns: ['*'] } }
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch: { applies-to: version-updates, update-types: [minor, patch] }
+      security: { applies-to: security-updates, patterns: ['*'] }
   - package-ecosystem: docker
     directory: /
     schedule: { interval: weekly }
-    open-pull-requests-limit: 2
+    open-pull-requests-limit: 3
+    groups:
+      minor-and-patch: { applies-to: version-updates, update-types: [minor, patch] }
+      security: { applies-to: security-updates, patterns: ['*'] }
+    ignore:
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
-    groups: { all: { patterns: ['*'] } }
+    groups:
+      minor-and-patch: { applies-to: version-updates, update-types: [minor, patch] }
+      security: { applies-to: security-updates, patterns: ['*'] }
